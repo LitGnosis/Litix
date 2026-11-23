@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: litix-net-render-preview
+    runtime: node
+    plan: free
+    region: ohio
+    repo: https://github.com/LitGnosis/Litix
+    branch: main
+    buildCommand: cd src && npm install && npm run build
+    startCommand: cd src && npm run start -- -p $PORT
+    autoDeployTrigger: off
+    domains:
+      - litix.net
