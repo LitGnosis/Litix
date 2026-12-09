@@ -19,6 +19,11 @@ const nextConfig = {
   },
   // Restore all social storefront routes. Retire ONLY unavailable AutoLikes public pages.
   async redirects(){return [
+   // Free transitional bridge to Litix Verify on the existing public domain.
+   // Exact home route only: retain all legacy order, support and callback routes.
+   {source:"/",has:[{type:"host",value:"litix\\.net"}],destination:"https://litix-verify-beta.onrender.com/",permanent:false},
+   {source:"/",has:[{type:"host",value:"www\\.litix\\.net"}],destination:"https://litix-verify-beta.onrender.com/",permanent:false},
+
    {source:"/refund-policy",destination:"/refunds",permanent:false},
    {source:"/autolikes",destination:"/shop",permanent:false},
    {source:"/autolikes/prepaid",destination:"/shop",permanent:false},
