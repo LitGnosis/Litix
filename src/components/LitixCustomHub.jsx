@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import SocialMultiPostChooser from "./SocialMultiPostChooser";
 import {newTikTokPost} from "./TikTokMultiPostChooser";
-import {customQuote,customLineCents,CUSTOM_DRAFT_PREFIX} from "../lib/customQuote.mjs";
+import {customQuote,customLineCents} from "../lib/customQuote.mjs";
 import {customPlatformFromQuery,eligibleXFollowers,preferredXFollowers} from "../lib/litixXCustomRouting.mjs";
 
 // These four public IDs map to approved Litix Default services. Live rates,
@@ -10,13 +10,13 @@ import {customPlatformFromQuery,eligibleXFollowers,preferredXFollowers} from "..
 export const CUSTOM_PRODUCTS=Object.freeze([
  {platform:"Instagram",kind:"likes",id:"litix_4751",title:"Instagram Custom Likes",
   blurb:"Choose public Instagram posts or Reels, and divide your likes across up to five posts.",
-  button:"Review Instagram Likes Order",detail:"Up to five posts · one payment · private tracking"},
+  button:"Review Instagram Likes Order",detail:"Up to five posts · combined estimate"},
  {platform:"Instagram",kind:"followers",id:"litix_5461",title:"Instagram Custom Followers",
   blurb:"Customize follower quantity for one public Instagram profile.",
   button:"Review Instagram Followers Order",detail:"Public profile · adjustable quantity · no password"},
  {platform:"TikTok",kind:"likes",id:"litix_5251",title:"TikTok Custom Likes",
   blurb:"Select up to five public TikTok videos, including supported share links.",
-  button:"Review TikTok Likes Order",detail:"Up to five videos · one payment · private tracking"},
+  button:"Review TikTok Likes Order",detail:"Up to five videos · combined estimate"},
  {platform:"TikTok",kind:"followers",id:"litix_5101",title:"TikTok Custom Followers",
   blurb:"Choose an exact follower quantity for one public TikTok account.",
   button:"Review TikTok Followers Order",detail:"Public profile · adjustable quantity · no password"},
@@ -41,7 +41,7 @@ export default function LitixCustomHub(){
  const [quantity,setQuantity]=useState(0);
  const [posts,setPosts]=useState([]);
  const [pickerOpen,setPickerOpen]=useState(false);
- const [notice,setNotice]=useState("");
+
  useEffect(()=>{
   const p=new URLSearchParams(window.location.search);
   const requested=customPlatformFromQuery(p.get("platform"));
@@ -51,7 +51,7 @@ export default function LitixCustomHub(){
  const product=CUSTOM_PRODUCTS.find(p=>p.platform===platform&&p.kind===kind);
  useEffect(()=>{
   const controller=new AbortController();
-  setLiveService(null);setXFollowerServices([]);setLoading(true);setCatalogNote("");setNotice("");
+  setLiveService(null);setXFollowerServices([]);setLoading(true);setCatalogNote("");
   setPosts([]);setQuantity(0);setPickerOpen(false);
   const q=new URLSearchParams({platform});
   fetch("/api/catalog/checkout-choices?"+q,{signal:controller.signal,cache:"no-store"})
@@ -92,28 +92,7 @@ export default function LitixCustomHub(){
  const allVerified=kind==="likes"&&posts.length>=1&&posts.length<=5&&posts.every(p=>
   p.status==="verified"&&Boolean(p.verifiedUrl)&&p.verifiedInput===String(p.link||"").trim())&&
   new Set(posts.map(p=>p.verifiedUrl)).size===posts.length;
- const checkoutHref=kind==="followers"&&quote.valid?
-  customProductLink(product,liveService?.id).replace("#checkout","&quantity="+encodeURIComponent(quantity)+"#checkout"):
-  customProductLink(product,liveService?.id);
- function prepareCheckout(event){
-  if(!quote.valid){event.preventDefault();setNotice("Choose an allowed quantity for every post and try again.");return}
-  if(kind==="followers")return; // URL carries the calculated quantity to existing secure checkout.
-  event.preventDefault();
-  try{
-   const id=crypto.randomUUID();
-   const payload={
-    version:1,createdAt:Date.now(),serviceId:product.id,kind:"likes",
-    posts:posts.map(p=>({
-     link:String(p.link||"").trim(),quantity:Number(p.quantity),
-     verifiedInput:String(p.verifiedInput||""),verifiedUrl:String(p.verifiedUrl||"")
-    }))
-   };
-   sessionStorage.setItem(CUSTOM_DRAFT_PREFIX+id,JSON.stringify(payload));
-   window.location.assign(customProductLink(product,liveService?.id).replace("#checkout","&draft="+encodeURIComponent(id)+"#checkout"));
-  }catch{
-   setNotice("Your browser could not retain the post selections. Open secure checkout to choose the posts there; no payment has been attempted.");
-  }
- }
+
  return <div className="litix-custom-hub">
    <div className="litix-custom-intro">
      <span className="kicker">CUSTOMIZE IN SECONDS · LIVE USD ESTIMATES</span>
@@ -152,7 +131,7 @@ export default function LitixCustomHub(){
      {platform==="Twitter (X)"&&xFollowerServices.length>1&&<label className="litix-custom-quantity">Choose your X followers package
        <select aria-label="Choose an available X followers package" value={liveService.id} onChange={e=>{
          const found=xFollowerServices.find(s=>s.id===e.target.value);
-         if(found){setLiveService(found);setQuantity(Number(found.min));setNotice("")}
+         if(found){setLiveService(found);setQuantity(Number(found.min))}
        }}>
         {xFollowerServices.map(s=><option key={s.id} value={s.id}>{s.name} · {money(Math.ceil(Number(s.per1000)*100-1e-8))} / 1,000</option>)}
        </select>
@@ -198,16 +177,16 @@ export default function LitixCustomHub(){
       </div>}
      <div className="litix-custom-estimate" aria-live="polite" role="status">
       <div><small>Estimated total · USD</small><strong>{quote.valid?money(quote.totalCents):"Choose a valid quantity"}</strong></div>
-      <span>{kind==="likes"?"One payment for all selected posts":"Indicative estimate"}</span>
+      <span>{kind==="likes"?"Combined estimate for selected posts":"Indicative estimate"}</span>
      </div>
      <p className="litix-custom-fine">{catalogNote}</p>
      {quote.valid?<p role="status" className="litix-custom-fine">New orders are unavailable from this page. No payment will be taken.</p>:<p className="litix-custom-warning" role="alert">Each selection must meet its supplier quantity limits and the $1 minimum per post. No payment attempted.</p>}
      {kind==="likes"&&!allVerified&&<p className="litix-custom-fine">
       You can select and verify posts here or keep the estimate for reference. This page does not take payments.
      </p>}
-     {notice&&<p role="alert" className="litix-custom-warning">{notice}</p>}
+
     </div>}
-    <p className="litix-custom-fine">Live rate previews are estimates. PayKings charges only the final server-verified total after you review the order. No order starts until payment is submitted.</p>
+    <p className="litix-custom-fine">Prices are estimates for reference. This page does not take payments or place orders.</p>
    </article>
    <div className="litix-custom-support-links">
      <a href="/shop">Explore more services</a>
