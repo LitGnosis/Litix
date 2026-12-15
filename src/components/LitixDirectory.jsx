@@ -189,7 +189,7 @@ export default function LitixDirectory({standalone=false,initialPlatform="",init
     {status==="ready"&&entries.length===0&&<p className="litix-directory-empty">No matching services. Try another platform or clear the filters.</p>}
     <div className="litix-directory-cards">
      {entries.map(s=>{
-      const approved=s.purchasable===true&&catalogFresh;
+      const approved=!standalone&&s.purchasable===true&&catalogFresh;
       const displayPrice=currency(s.per1000);
       const tierLabel=checkoutDisplay(s).tierLabel;
       return <article className="litix-directory-service" key={s.id}>
@@ -205,7 +205,7 @@ export default function LitixDirectory({standalone=false,initialPlatform="",init
         <span>{approved?"Litix verified service":"Recently verified listing"}</span>
        </div>
        {approved?<a className="litix-directory-buy" href={"/?service="+encodeURIComponent(s.id)+(["litix_4751","litix_5251"].includes(String(s.id))?"&mode=multi":"")+"#checkout"}>{["litix_4751","litix_5251"].includes(String(s.id))?"Choose Your Posts":"BUY NOW"}</a>:
-        <span className="litix-directory-manual" aria-label="Purchase temporarily unavailable">Live availability required before purchase</span>}
+        <span className="litix-directory-manual" aria-label="Purchase temporarily unavailable">{standalone?"New checkout is unavailable here":"Live availability required before purchase"}</span>}
       </article>
      })}
     </div>
@@ -215,7 +215,7 @@ export default function LitixDirectory({standalone=false,initialPlatform="",init
      <button type="button" disabled={page*24>=count} onClick={()=>{setPage(n=>n+1);filterRef.current?.scrollIntoView({behavior:"smooth"})}}>Next page</button>
     </div>}
     <div className="litix-directory-footnote">
-     <strong>Litix orders made simple.</strong> All displayed services are available through Litix secure checkout. Review the total before paying.
+     <strong>Litix orders made simple.</strong> {standalone?"Browse this directory for reference; it does not accept new orders.":"Review current availability before ordering."}
      <div><a href={"https://wa.me/"+contactNumber} target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="https://www.instagram.com/litixsocial/" target="_blank" rel="noopener noreferrer">Instagram DM @Litixsocial</a><a href="mailto:Litixsocial@gmail.com">Email Litix</a></div>
     </div>
    </div>

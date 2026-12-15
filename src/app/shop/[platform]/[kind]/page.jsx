@@ -1,6 +1,5 @@
 import {notFound} from "next/navigation";
 import LitixDirectory from "../../../../components/LitixDirectory";
-import LitixCategoryQuickOrder from "../../../../components/LitixCategoryQuickOrder";
 import {SHOP_CATEGORIES,shopCategory} from "../../../../lib/litixShopRoutes.mjs";
 
 export const dynamicParams=false;
@@ -13,7 +12,7 @@ export async function generateMetadata({params}){
  if(!selected)return {title:"Litix Services"};
  const title=selected.platformLabel+" "+selected.kindLabel+" | Shop Litix";
  const description="Compare currently available "+selected.platformLabel+" "+selected.kindLabel.toLowerCase()+
-  " services with transparent prices, secure Litix checkout, and private order tracking.";
+  " services for reference. New orders are not available here.";
  return {title,description,alternates:{canonical:"https://www.litix.net"+selected.href}};
 }
 export default async function ShopCategoryPage({params}){
@@ -31,8 +30,7 @@ export default async function ShopCategoryPage({params}){
   <section className="panel" aria-labelledby="litix-shop-title">
    <div className="kicker">LITIX · {selected.platformLabel.toUpperCase()}</div>
    <h1 id="litix-shop-title">{selected.platformLabel} {selected.kindLabel}</h1>
-   <p>Browse live-approved options and compare the price per 1,000, quantity limits, and total before you pay.
-    Select any available service below to reach the existing secure checkout. No social media password required.</p>
+   <p>Compare displayed prices and quantities for reference. New orders are not available here. To check an existing order, use the tracking page.</p>
    <div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:14}}>
     <a href="#all-litix-services">Browse {selected.kindLabel}</a>
     <a href="/track">Track an order</a>
@@ -43,7 +41,6 @@ export default async function ShopCategoryPage({params}){
      style={{padding:"8px 12px",border:"1px solid currentColor",borderRadius:12}}>{item.kindLabel}</a>)}
    </div>
   </section>
-  <LitixCategoryQuickOrder platform={selected.platform} kind={selected.kind}/>
   <LitixDirectory standalone initialPlatform={selected.platform} initialKind={selected.kind}/>
  </main>;
 }

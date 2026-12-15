@@ -1,7 +1,7 @@
 import {SHOP_CATEGORIES} from "../../lib/litixShopRoutes.mjs";
 export const metadata={
  title:"Shop Social Media Services by Platform | Litix",
- description:"Browse Litix Instagram, TikTok, YouTube, X and Facebook services, then check live availability and prices before secure checkout.",
+ description:"Browse Litix Instagram, TikTok, YouTube, X and Facebook services, and track an existing order. New checkout is unavailable here.",
  alternates:{canonical:"https://www.litix.net/shop"}
 };
 export default function ShopIndex(){
@@ -16,7 +16,7 @@ export default function ShopIndex(){
   <section className="panel" aria-labelledby="shop-head">
    <div className="kicker">LITIX · SHOP BY PLATFORM</div>
    <h1 id="shop-head">Choose a platform. Find your service.</h1>
-   <p>Pick your social network and the result you want. Every category opens the actual Litix catalog, with prices and availability checked again at checkout.</p>
+   <p>Pick your social network and the result you want. Browse categories for reference. New orders are not available from this legacy catalog.</p>
    <div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:15}}><a className="primary" href="/custom-likes" style={{display:"inline-flex",alignItems:"center",textDecoration:"none"}}>Custom Likes &amp; Followers</a><a href="/services">Explore all Litix services</a></div>
   </section>
   {platforms.map(platform=>{
@@ -46,10 +46,10 @@ export default function ShopIndex(){
    </div>
   </section>
   <section className="panel">
-   <h2>Before you check out</h2>
-   <p>Choose a supported service, review the final price and quantity, and use only the eligible public link requested. Never enter your social account password or pay again when an order is under review.</p>
+   <h2>Existing orders and support</h2>
+   <p>If a payment or order is under review, don’t pay again. Track the original order or contact support. Never share your social media password.</p>
    <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
-     <a href="/#checkout">Continue to secure checkout</a>
+     <a href="mailto:Litixsocial@gmail.com">Contact Litix support</a>
      <a href="/terms">Review service terms</a>
      <a href="/track">Check an existing order</a>
    </div>
